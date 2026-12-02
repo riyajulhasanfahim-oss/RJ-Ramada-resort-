@@ -14,7 +14,7 @@ import {
   RotateCcw,
   BedDouble,
 } from 'lucide-react';
-import type { GalleryItem, ResortSettings } from '../../config/resortConfig';
+import { RESORT_MEDIA, type GalleryItem, type ResortSettings } from '../../config/resortConfig';
 import { ResortImage } from '../ResortImage';
 import {
   deleteGalleryPhotoAdmin,
@@ -272,24 +272,18 @@ export function AdminWebsitePanel({
         {/* Resort Logo Uploader */}
         <div className="rounded-xl border border-slate-200 bg-[#FAFBFD] p-4 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3.5">
-            <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5">
-              {form.logoImage ? (
-                <img
-                  src={form.logoImage}
-                  alt="Custom resort logo preview"
-                  className="h-full w-full object-contain"
-                />
-              ) : (
-                <span className="text-[11px] font-bold text-[#0A2240] text-center leading-tight">
-                  Default Crest
-                </span>
-              )}
+            <div className="flex h-16 w-28 shrink-0 items-center justify-center overflow-hidden rounded-xl border border-slate-200 bg-white p-1.5">
+              <img
+                src={form.logoImage || RESORT_MEDIA.brandLogo}
+                alt="RJ Ramada Resort logo preview"
+                className="h-full w-full object-contain"
+              />
             </div>
             <div>
-              <p className="text-xs font-bold text-[#0A2240]">Resort Logo</p>
+              <p className="text-xs font-bold text-[#0A2240]">Resort Brand Logo</p>
               <p className="text-[11px] text-slate-500">
-                Upload a custom square/transparent logo to Firebase Storage or keep the default RJ
-                Ramada crest.
+                Displays in Header, Footer, Admin Portal, and browser branding. Upload a new PNG/JPG
+                anytime or reset to the default RJ Ramada logo.
               </p>
             </div>
           </div>
@@ -309,14 +303,14 @@ export function AdminWebsitePanel({
                 className="sr-only"
               />
             </label>
-            {form.logoImage && (
+            {form.logoImage && form.logoImage !== RESORT_MEDIA.brandLogo && (
               <button
                 type="button"
-                onClick={() => setForm({ ...form, logoImage: '' })}
+                onClick={() => setForm({ ...form, logoImage: RESORT_MEDIA.brandLogo })}
                 className="inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                <span>Reset</span>
+                <span>Default Logo</span>
               </button>
             )}
           </div>

@@ -77,6 +77,7 @@ export interface ResortSettings {
 }
 
 export const RESORT_MEDIA = {
+  brandLogo: '/assets/aistudio/file_000000004b4482119e1e52a1cffa8c51_36261704.png',
   heroHotelNight: '/src/assets/images/hero_hotel_night_1796190106709.jpg',
   heroResortPool: '/src/assets/images/hero_resort_pool_1796185895705.jpg',
   roomStandard: '/src/assets/images/room_standard_1796185898271.jpg',
@@ -88,7 +89,7 @@ export const RESORT_MEDIA = {
 
 export const RESORT_SETTINGS: ResortSettings = {
   brandName: 'RJ Ramada Resort',
-  logoImage: '',
+  logoImage: RESORT_MEDIA.brandLogo,
   tagline: 'Your Perfect Stay By The Sea',
   heroSubtitle:
     "Unwind at RJ Ramada Resort with sunlit coastal suites, an infinity pool facing the sea, and calm five-star hospitality in Cox's Bazar.",

@@ -603,7 +603,7 @@ export async function fetchSiteSettingsPublic(
     return {
       ...defaults,
       brandName: typeof d.brandName === 'string' && d.brandName ? d.brandName : defaults.brandName,
-      logoImage: typeof d.logoImage === 'string' ? d.logoImage : defaults.logoImage,
+      logoImage: typeof d.logoImage === 'string' && d.logoImage ? d.logoImage : defaults.logoImage,
       tagline: typeof d.tagline === 'string' && d.tagline ? d.tagline : defaults.tagline,
       heroSubtitle:
         typeof d.heroSubtitle === 'string' ? d.heroSubtitle : defaults.heroSubtitle,
