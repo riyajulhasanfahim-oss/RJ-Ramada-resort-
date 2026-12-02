@@ -11,7 +11,7 @@ interface NavLinkItem {
 const NAV_LINKS: NavLinkItem[] = [
   { label: 'Home', page: 'home' },
   { label: 'Rooms', page: 'rooms' },
-  { label: 'Gallery', page: 'home', scrollToId: 'resort-gallery' },
+  { label: 'My Bookings', page: 'my-bookings' },
   { label: 'About', page: 'about' },
   { label: 'Contact', page: 'contact' },
 ];

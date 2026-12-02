@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { ResortProvider, useResort } from './context/ResortConfigContext';
+import { ErrorBoundary } from './components/ErrorBoundary';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -8,10 +9,16 @@ import { RoomsPage } from './pages/RoomsPage';
 import { AboutPage } from './pages/AboutPage';
 import { ContactPage } from './pages/ContactPage';
 import { BookingPage } from './pages/BookingPage';
+import { MyBookingsPage } from './pages/MyBookingsPage';
 import { BookingPolicyPage } from './pages/BookingPolicyPage';
+import { AdminPage } from './pages/AdminPage';
 
 function ResortAppShell() {
   const { activePage } = useResort();
+
+  if (activePage === 'admin') {
+    return <AdminPage />;
+  }
 
   const renderPage = () => {
     switch (activePage) {
@@ -23,6 +30,8 @@ function ResortAppShell() {
         return <ContactPage />;
       case 'booking':
         return <BookingPage />;
+      case 'my-bookings':
+        return <MyBookingsPage />;
       case 'policy':
         return <BookingPolicyPage />;
       case 'home':
@@ -57,8 +66,10 @@ function ResortAppShell() {
 
 export default function App() {
   return (
-    <ResortProvider>
-      <ResortAppShell />
-    </ResortProvider>
+    <ErrorBoundary>
+      <ResortProvider>
+        <ResortAppShell />
+      </ResortProvider>
+    </ErrorBoundary>
   );
 }

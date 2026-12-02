@@ -1,0 +1,705 @@
+{
+  "entities": {
+    "Room": {
+      "title": "Room",
+      "description": "Admin-managed resort room with multiple Firebase Storage photos, facilities, capacity, nightly tariff, and active state.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Standard", "Deluxe", "Premium", "Family Room", "Sea View Suite"]
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 180
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "pricePerNight": {
+          "type": "number"
+        },
+        "maxGuests": {
+          "type": "number"
+        },
+        "bedType": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "sizeSqFt": {
+          "type": "number"
+        },
+        "viewType": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 180000
+        },
+        "images": {
+          "type": "array",
+          "description": "Up to 5 Firebase Storage URLs or compressed fallback photos."
+        },
+        "imageAlt": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "facilities": {
+          "type": "array",
+          "description": "Up to 15 room facilities."
+        },
+        "highlights": {
+          "type": "array",
+          "description": "Up to 8 stay highlights."
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "category",
+        "tagline",
+        "description",
+        "pricePerNight",
+        "maxGuests",
+        "bedType",
+        "sizeSqFt",
+        "viewType",
+        "image",
+        "images",
+        "imageAlt",
+        "facilities",
+        "highlights",
+        "isActive",
+        "updatedAt"
+      ]
+    },
+    "SeasonalPricing": {
+      "title": "SeasonalPricing",
+      "description": "Holiday and peak-season pricing adjustments applied automatically by date range.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "roomCategory": {
+          "type": "string",
+          "enum": ["All", "Standard", "Deluxe", "Premium", "Family Room", "Sea View Suite"]
+        },
+        "startDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "endDate": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "adjustmentType": {
+          "type": "string",
+          "enum": ["fixed_price", "percentage"]
+        },
+        "value": {
+          "type": "number"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "roomCategory",
+        "startDate",
+        "endDate",
+        "adjustmentType",
+        "value",
+        "isActive",
+        "updatedAt"
+      ]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Admin-managed resort logo, hero banner, descriptions, contact phone, WhatsApp, and booking policy text.",
+      "type": "object",
+      "properties": {
+        "brandName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "logoImage": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "tagline": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "heroSubtitle": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "heroBannerImage": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "aboutTitle": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "aboutDescription": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "location": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "locationNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "phoneDisplay": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 24
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9]{7,20}$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "checkInTime": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "checkOutTime": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "cancellationPolicyNote": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "payAtHotelPolicyNote": {
+          "type": "string",
+          "maxLength": 600
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "brandName",
+        "tagline",
+        "heroSubtitle",
+        "heroBannerImage",
+        "aboutTitle",
+        "aboutDescription",
+        "location",
+        "locationNote",
+        "phoneDisplay",
+        "whatsappNumber",
+        "email",
+        "checkInTime",
+        "checkOutTime",
+        "updatedAt"
+      ]
+    },
+    "GalleryPhoto": {
+      "title": "GalleryPhoto",
+      "description": "Individual resort photo gallery item managed by admins.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "category": {
+          "type": "string",
+          "enum": ["Resort & Pool", "Rooms & Suites", "Beachfront"]
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "image": {
+          "type": "string",
+          "maxLength": 250000
+        },
+        "imageAlt": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "sortOrder": {
+          "type": "number"
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "category",
+        "caption",
+        "image",
+        "imageAlt",
+        "sortOrder",
+        "isActive",
+        "updatedAt"
+      ]
+    },
+    "CustomerProfile": {
+      "title": "CustomerProfile",
+      "description": "Authenticated guest profile storing contact info isolated to the owning user or admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s]{7,20}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "phone", "createdAt", "updatedAt"]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Customer room reservation with Pay at Hotel payment tracking, server-enforced Pending initial status, and admin-only payment collection recording.",
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^RJR-[A-Z0-9]{6,12}$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "roomCategory": {
+          "type": "string",
+          "enum": ["Standard", "Deluxe", "Premium", "Family Room", "Sea View Suite"]
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 7,
+          "maxLength": 20,
+          "pattern": "^[0-9+\\-\\s]{7,20}$"
+        },
+        "customerEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "guests": {
+          "type": "number"
+        },
+        "checkIn": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "checkOut": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "nights": {
+          "type": "number"
+        },
+        "pricePerNight": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "appliedSeasonName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "specialRequests": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "cancelled"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Pay at Hotel"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["unpaid", "partially_paid", "paid"]
+        },
+        "amountReceived": {
+          "type": "number"
+        },
+        "remainingBalance": {
+          "type": "number"
+        },
+        "paymentDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "paymentNote": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "lookupKey": {
+          "type": "string",
+          "minLength": 64,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingId",
+        "userId",
+        "roomId",
+        "roomName",
+        "roomCategory",
+        "customerName",
+        "customerPhone",
+        "customerEmail",
+        "guests",
+        "checkIn",
+        "checkOut",
+        "nights",
+        "pricePerNight",
+        "totalAmount",
+        "specialRequests",
+        "status",
+        "paymentMethod",
+        "paymentStatus",
+        "amountReceived",
+        "remainingBalance",
+        "paymentDate",
+        "paymentNote",
+        "lookupKey",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "RoomLock": {
+      "title": "RoomLock",
+      "description": "Deterministic per-night availability lock (ID: roomId_YYYY-MM-DD) preventing overlapping room bookings atomically without exposing PII.",
+      "type": "object",
+      "properties": {
+        "roomId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "bookingId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^(RJR-[A-Z0-9]{6,12}|ADMIN-BLOCK)$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "blocked"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["roomId", "date", "bookingId", "userId", "status", "createdAt"]
+    },
+    "BookingLookup": {
+      "title": "BookingLookup",
+      "description": "Unlistable SHA-256 keyed status record for My Bookings lookup by Booking ID and Phone.",
+      "type": "object",
+      "properties": {
+        "bookingId": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32,
+          "pattern": "^RJR-[A-Z0-9]{6,12}$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomId": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "roomName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "roomCategory": {
+          "type": "string",
+          "enum": ["Standard", "Deluxe", "Premium", "Family Room", "Sea View Suite"]
+        },
+        "guestFirstName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "checkIn": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "checkOut": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "nights": {
+          "type": "number"
+        },
+        "guests": {
+          "type": "number"
+        },
+        "totalAmount": {
+          "type": "number"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "cancelled"]
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["Pay at Hotel"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["unpaid", "partially_paid", "paid"]
+        },
+        "amountReceived": {
+          "type": "number"
+        },
+        "remainingBalance": {
+          "type": "number"
+        },
+        "paymentDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "bookingId",
+        "userId",
+        "roomId",
+        "roomName",
+        "roomCategory",
+        "guestFirstName",
+        "checkIn",
+        "checkOut",
+        "nights",
+        "guests",
+        "totalAmount",
+        "status",
+        "paymentMethod",
+        "paymentStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted database record identifying authorized resort administrators.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["email", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/rooms/{roomId}": {
+      "schema": { "$ref": "#/entities/Room" },
+      "description": "Publicly readable active rooms; full CRUD restricted to verified admins."
+    },
+    "/seasonalPricing/{ruleId}": {
+      "schema": { "$ref": "#/entities/SeasonalPricing" },
+      "description": "Holiday and peak-season pricing rules publicly readable when active; admin-only writes."
+    },
+    "/siteSettings/{docId}": {
+      "schema": { "$ref": "#/entities/SiteSettings" },
+      "description": "Publicly readable website logo, banner, descriptions, policy text, and contact config; admin-only writes."
+    },
+    "/gallery/{photoId}": {
+      "schema": { "$ref": "#/entities/GalleryPhoto" },
+      "description": "Publicly readable active resort gallery images; admin-only writes."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/CustomerProfile" },
+      "description": "Owner-isolated customer profile records containing PII; admins can view customer directory."
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Full customer reservation documents readable only by the owning guest or admin."
+    },
+    "/roomLocks/{lockId}": {
+      "schema": { "$ref": "#/entities/RoomLock" },
+      "description": "Non-PII nightly availability locks guaranteeing zero overlapping room bookings."
+    },
+    "/bookingLookups/{lookupKey}": {
+      "schema": { "$ref": "#/entities/BookingLookup" },
+      "description": "Unlistable SHA-256 keyed status records for My Bookings lookup by Booking ID and Phone."
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted admin allowlist managed exclusively by existing admins."
+    }
+  }
+}

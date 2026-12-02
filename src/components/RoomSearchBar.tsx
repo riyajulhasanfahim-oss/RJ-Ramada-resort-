@@ -45,34 +45,35 @@ export function RoomSearchBar({
     <form
       onSubmit={handleSubmit}
       aria-label="Search available resort rooms"
-      className={`w-full rounded-2xl bg-white border border-slate-200/90 shadow-[0_14px_40px_rgba(10,34,64,0.10)] ${
-        compact ? 'p-4 sm:p-5' : 'p-5 sm:p-6'
+      className={`w-full rounded-2xl bg-white border border-slate-200/90 shadow-[0_10px_28px_rgba(10,34,64,0.09)] ${
+        compact ? 'p-3 sm:p-4' : 'p-3.5 sm:p-5'
       }`}
     >
       {!compact && (
-        <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
-          <h2 className="font-display text-lg sm:text-xl font-semibold text-[#0A2240]">
-            Book Your Coastal Stay
+        <div className="mb-2.5 sm:mb-3 flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="font-display text-sm sm:text-lg font-semibold text-[#0A2240]">
+            Check Room Availability
           </h2>
-          <span className="text-xs sm:text-sm font-medium text-slate-500 tabular-nums">
+          <span className="text-[11px] sm:text-xs font-semibold text-[#B47D07] tabular-nums">
             {nights} {nights === 1 ? 'night' : 'nights'} · {searchCriteria.guests}{' '}
-            {searchCriteria.guests === 1 ? 'guest' : 'guests'}
+            {searchCriteria.guests === 1 ? 'guest' : 'guests'} · Pay at Hotel
           </span>
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-12 lg:items-end">
+      {/* Compact 2-column grid on mobile so Check-in/Check-out and Guests/Search sit side-by-side */}
+      <div className="grid grid-cols-2 gap-2 sm:gap-3 lg:grid-cols-12 lg:items-end">
         {/* Check-in */}
         <div className="lg:col-span-3">
           <label
             htmlFor="search-checkin"
-            className="mb-1.5 block text-xs font-semibold text-[#0A2240]"
+            className="mb-1 block text-[11px] sm:text-xs font-semibold text-[#0A2240]"
           >
-            Check-in Date
+            Check-in
           </label>
           <div className="relative">
             <Calendar
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1B4578]"
+              className="pointer-events-none absolute left-2.5 sm:left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-[#1B4578]"
               strokeWidth={2}
             />
             <input
@@ -82,7 +83,7 @@ export function RoomSearchBar({
               value={searchCriteria.checkIn}
               onChange={(e) => handleCheckInChange(e.target.value)}
               required
-              className="h-12 w-full rounded-xl border border-slate-200 bg-[#FAFBFD] pl-10 pr-3 text-sm font-medium text-[#0A2240] tabular-nums transition-colors focus:border-[#0A2240] focus:bg-white focus:outline-none"
+              className="h-10 sm:h-11 w-full rounded-xl border border-slate-200 bg-[#FAFBFD] pl-8 sm:pl-9 pr-2 text-xs sm:text-sm font-medium text-[#0A2240] tabular-nums transition-colors focus:border-[#0A2240] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -91,13 +92,13 @@ export function RoomSearchBar({
         <div className="lg:col-span-3">
           <label
             htmlFor="search-checkout"
-            className="mb-1.5 block text-xs font-semibold text-[#0A2240]"
+            className="mb-1 block text-[11px] sm:text-xs font-semibold text-[#0A2240]"
           >
-            Check-out Date
+            Check-out
           </label>
           <div className="relative">
             <Calendar
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1B4578]"
+              className="pointer-events-none absolute left-2.5 sm:left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-[#1B4578]"
               strokeWidth={2}
             />
             <input
@@ -109,7 +110,7 @@ export function RoomSearchBar({
                 setSearchCriteria((prev) => ({ ...prev, checkOut: e.target.value }))
               }
               required
-              className="h-12 w-full rounded-xl border border-slate-200 bg-[#FAFBFD] pl-10 pr-3 text-sm font-medium text-[#0A2240] tabular-nums transition-colors focus:border-[#0A2240] focus:bg-white focus:outline-none"
+              className="h-10 sm:h-11 w-full rounded-xl border border-slate-200 bg-[#FAFBFD] pl-8 sm:pl-9 pr-2 text-xs sm:text-sm font-medium text-[#0A2240] tabular-nums transition-colors focus:border-[#0A2240] focus:bg-white focus:outline-none"
             />
           </div>
         </div>
@@ -118,13 +119,13 @@ export function RoomSearchBar({
         <div className="lg:col-span-3">
           <label
             htmlFor="search-guests"
-            className="mb-1.5 block text-xs font-semibold text-[#0A2240]"
+            className="mb-1 block text-[11px] sm:text-xs font-semibold text-[#0A2240]"
           >
             Guests
           </label>
           <div className="relative">
             <Users
-              className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-[#1B4578]"
+              className="pointer-events-none absolute left-2.5 sm:left-3 top-1/2 h-3.5 w-3.5 sm:h-4 sm:w-4 -translate-y-1/2 text-[#1B4578]"
               strokeWidth={2}
             />
             <select
@@ -136,7 +137,7 @@ export function RoomSearchBar({
                   guests: Number(e.target.value),
                 }))
               }
-              className="h-12 w-full appearance-none rounded-xl border border-slate-200 bg-[#FAFBFD] pl-10 pr-9 text-sm font-medium text-[#0A2240] transition-colors focus:border-[#0A2240] focus:bg-white focus:outline-none cursor-pointer"
+              className="h-10 sm:h-11 w-full appearance-none rounded-xl border border-slate-200 bg-[#FAFBFD] pl-8 sm:pl-9 pr-7 text-xs sm:text-sm font-medium text-[#0A2240] transition-colors focus:border-[#0A2240] focus:bg-white focus:outline-none cursor-pointer"
             >
               {[1, 2, 3, 4, 5, 6].map((count) => (
                 <option key={count} value={count}>
@@ -148,7 +149,7 @@ export function RoomSearchBar({
               aria-hidden="true"
               viewBox="0 0 20 20"
               fill="currentColor"
-              className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+              className="pointer-events-none absolute right-2.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
             >
               <path
                 fillRule="evenodd"
@@ -160,12 +161,12 @@ export function RoomSearchBar({
         </div>
 
         {/* Submit */}
-        <div className="lg:col-span-3">
+        <div className="flex items-end lg:col-span-3">
           <button
             type="submit"
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#0A2240] px-5 text-sm font-semibold text-white transition-all duration-150 hover:bg-[#11325B] active:scale-[0.98] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B922]"
+            className="flex h-10 sm:h-11 w-full items-center justify-center gap-1.5 rounded-xl bg-[#0A2240] px-3 sm:px-5 text-xs sm:text-sm font-semibold text-white transition-all duration-150 hover:bg-[#11325B] active:scale-[0.98] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#F5B922]"
           >
-            <Search className="h-4 w-4 text-[#F5B922] shrink-0" strokeWidth={2.2} />
+            <Search className="h-3.5 w-3.5 sm:h-4 sm:w-4 text-[#F5B922] shrink-0" strokeWidth={2.2} />
             <span>{ctaLabel}</span>
           </button>
         </div>

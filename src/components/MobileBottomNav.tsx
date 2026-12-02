@@ -26,8 +26,9 @@ export function MobileBottomNav() {
       <div className="grid h-16 grid-cols-5 items-center px-1">
         {MOBILE_TABS.map((tab) => {
           const Icon = tab.icon;
-          const isActive = activePage === tab.page;
           const isBooking = tab.page === 'booking';
+          const isActive =
+            activePage === tab.page || (isBooking && activePage === 'my-bookings');
 
           return (
             <button

@@ -13,13 +13,29 @@ import { RoomDetailModal } from '../components/RoomDetailModal';
 type SortOption = 'recommended' | 'price-asc' | 'price-desc' | 'capacity';
 
 export function RoomsPage() {
-  const { rooms, searchCriteria, getNightsCount, navigateTo } = useResort();
+  const {
+    rooms,
+    searchCriteria,
+    getNightsCount,
+    getStayPricing,
+    navigateTo,
+    occupiedDatesByRoom,
+    availabilityLoading,
+    isRoomAvailable,
+  } = useResort();
+
   const [selectedCategory, setSelectedCategory] = useState<'All' | RoomCategory>('All');
   const [sortBy, setSortBy] = useState<SortOption>('recommended');
   const [filterByGuestCount, setFilterByGuestCount] = useState(false);
+  const [onlyAvailable, setOnlyAvailable] = useState(true);
   const [inspectedRoom, setInspectedRoom] = useState<RoomConfig | null>(null);
 
   const nights = getNightsCount();
+
+  const availableCount = useMemo(
+    () => rooms.filter((r) => isRoomAvailable(r.id)).length,
+    [rooms, isRoomAvailable]
+  );
 
   const displayedRooms = useMemo(() => {
     let list = [...rooms];
@@ -32,12 +48,22 @@ export function RoomsPage() {
       list = list.filter((r) => r.maxGuests >= searchCriteria.guests);
     }
 
+    if (onlyAvailable && !availabilityLoading) {
+      list = list.filter((r) => isRoomAvailable(r.id));
+    }
+
     switch (sortBy) {
       case 'price-asc':
-        list.sort((a, b) => a.pricePerNight - b.pricePerNight);
+        list.sort(
+          (a, b) =>
+            getStayPricing(a).effectiveNightlyRate - getStayPricing(b).effectiveNightlyRate
+        );
         break;
       case 'price-desc':
-        list.sort((a, b) => b.pricePerNight - a.pricePerNight);
+        list.sort(
+          (a, b) =>
+            getStayPricing(b).effectiveNightlyRate - getStayPricing(a).effectiveNightlyRate
+        );
         break;
       case 'capacity':
         list.sort((a, b) => b.maxGuests - a.maxGuests);
@@ -47,7 +73,17 @@ export function RoomsPage() {
     }
 
     return list;
-  }, [rooms, selectedCategory, filterByGuestCount, searchCriteria.guests, sortBy]);
+  }, [
+    rooms,
+    selectedCategory,
+    filterByGuestCount,
+    searchCriteria.guests,
+    onlyAvailable,
+    availabilityLoading,
+    isRoomAvailable,
+    sortBy,
+    getStayPricing,
+  ]);
 
   const handleBookRoom = (room: RoomConfig) => {
     navigateTo('booking', { roomId: room.id });
@@ -65,8 +101,8 @@ export function RoomsPage() {
             Our Rooms &amp; Suites
           </h1>
           <p className="mt-3 max-w-2xl text-sm sm:text-base leading-relaxed text-slate-300">
-            Explore all five categories—Standard, Deluxe, Premium, Family Room, and Sea View
-            Suite—with transparent nightly rates and private balconies.
+            Check real-time availability across Standard, Deluxe, Premium, Family Room, and Sea
+            View Suite categories for your selected stay dates.
           </p>
         </div>
       </section>
@@ -75,8 +111,11 @@ export function RoomsPage() {
       <div className="mx-auto -mt-12 max-w-7xl px-4 sm:px-6 lg:px-8">
         <RoomSearchBar
           compact
-          ctaLabel="Apply Stay Dates"
-          onSearch={() => setFilterByGuestCount(true)}
+          ctaLabel="Check Availability"
+          onSearch={() => {
+            setOnlyAvailable(true);
+            setFilterByGuestCount(true);
+          }}
         />
       </div>
 
@@ -110,8 +149,18 @@ export function RoomsPage() {
             })}
           </div>
 
-          {/* Guest Fit Toggle & Sort */}
-          <div className="flex flex-wrap items-center gap-3">
+          {/* Availability, Guest Fit & Sort */}
+          <div className="flex flex-wrap items-center gap-2.5">
+            <label className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-[#0A2240] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={onlyAvailable}
+                onChange={(e) => setOnlyAvailable(e.target.checked)}
+                className="h-4 w-4 rounded border-slate-300 accent-[#0A2240]"
+              />
+              <span className="whitespace-nowrap">Available only</span>
+            </label>
+
             <label className="inline-flex min-h-[42px] items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-xs sm:text-sm font-medium text-[#0A2240] cursor-pointer">
               <input
                 type="checkbox"
@@ -147,9 +196,17 @@ export function RoomsPage() {
 
         {/* Result summary line */}
         <p className="mt-5 text-xs sm:text-sm text-slate-500 tabular-nums">
-          Showing {displayedRooms.length} of {rooms.length} room{' '}
-          {rooms.length === 1 ? 'category' : 'categories'} · Estimated totals shown for {nights}{' '}
-          {nights === 1 ? 'night' : 'nights'}
+          {availabilityLoading ? (
+            'Checking live room availability…'
+          ) : (
+            <>
+              {availableCount} of {rooms.length} rooms available for{' '}
+              <span className="font-medium text-[#0A2240]">
+                {searchCriteria.checkIn} to {searchCriteria.checkOut}
+              </span>{' '}
+              ({nights} {nights === 1 ? 'night' : 'nights'}) · Showing {displayedRooms.length}
+            </>
+          )}
         </p>
 
         {/* Room Grid or Empty State */}
@@ -160,6 +217,9 @@ export function RoomsPage() {
                 key={room.id}
                 room={room}
                 nights={nights}
+                stayPricing={getStayPricing(room)}
+                occupiedDates={occupiedDatesByRoom[room.id] ?? []}
+                availabilityLoading={availabilityLoading}
                 onBook={handleBookRoom}
                 onInspect={setInspectedRoom}
               />
@@ -168,11 +228,11 @@ export function RoomsPage() {
         ) : (
           <div className="mt-8 rounded-2xl border border-slate-200 bg-white p-8 text-center">
             <h2 className="font-display text-xl font-semibold text-[#0A2240]">
-              No single room matches all active filters
+              No rooms match your current dates and filters
             </h2>
             <p className="mt-2 text-sm text-slate-600 max-w-md mx-auto">
-              For groups larger than 5 guests, you can book multiple rooms together or speak with
-              our front desk for adjoining room arrangements.
+              Try selecting different dates, clearing filters to view all rooms, or reach our
+              reservation desk for custom group arrangements.
             </p>
             <div className="mt-5 flex flex-wrap items-center justify-center gap-3">
               <button
@@ -180,6 +240,7 @@ export function RoomsPage() {
                 onClick={() => {
                   setSelectedCategory('All');
                   setFilterByGuestCount(false);
+                  setOnlyAvailable(false);
                 }}
                 className="min-h-[44px] rounded-xl bg-[#0A2240] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#11325B] cursor-pointer"
               >
@@ -200,6 +261,8 @@ export function RoomsPage() {
       <RoomDetailModal
         room={inspectedRoom}
         nights={nights}
+        stayPricing={inspectedRoom ? getStayPricing(inspectedRoom) : undefined}
+        occupiedDates={inspectedRoom ? occupiedDatesByRoom[inspectedRoom.id] ?? [] : []}
         onClose={() => setInspectedRoom(null)}
         onBook={handleBookRoom}
       />

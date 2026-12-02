@@ -58,7 +58,7 @@ export function AboutPage() {
           <div className="lg:col-span-6">
             <div className="aspect-[4/3] lg:aspect-auto lg:h-full overflow-hidden rounded-2xl bg-[#0A2240]/5">
               <ResortImage
-                src={RESORT_MEDIA.heroResortPool}
+                src={settings.heroBannerImage}
                 alt="RJ Ramada Resort poolside and beachfront sunset in Cox's Bazar"
                 fallbackTitle={settings.brandName}
                 className="h-full w-full object-cover object-[16%_62%]"
@@ -71,12 +71,11 @@ export function AboutPage() {
               Our Philosophy
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-semibold text-[#0A2240]">
-              Designed For Unhurried Days By The Sea
+              {settings.aboutTitle || 'Designed For Unhurried Days By The Sea'}
             </h2>
-            <p className="text-sm sm:text-base leading-relaxed text-slate-600">
-              Whether you are visiting Cox&apos;s Bazar for a quiet couple&apos;s escape, a
-              rejuvenating solo weekend, or a long-awaited family vacation, a memorable stay begins
-              with calm rooms and dependable care.
+            <p className="text-sm sm:text-base leading-relaxed text-slate-600 whitespace-pre-line">
+              {settings.aboutDescription ||
+                "Whether you are visiting Cox's Bazar for a quiet couple's escape, a rejuvenating solo weekend, or a long-awaited family vacation, a memorable stay begins with calm rooms and dependable care."}
             </p>
             <p className="text-sm sm:text-base leading-relaxed text-slate-600">
               We focus on what travelers genuinely value: spotless five-star bedding, airy private

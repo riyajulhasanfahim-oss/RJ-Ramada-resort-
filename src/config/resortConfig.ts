@@ -12,17 +12,19 @@ export interface RoomConfig {
   category: RoomCategory;
   tagline: string;
   description: string;
-  /** Configurable nightly rate in BDT — structured for future admin management */
+  /** Configurable nightly rate in BDT — managed via Firestore Admin Dashboard */
   pricePerNight: number;
   maxGuests: number;
   bedType: string;
   sizeSqFt: number;
   viewType: string;
   image: string;
+  images?: string[];
   imageAlt: string;
   facilities: string[];
   highlights: string[];
   isFeatured?: boolean;
+  isActive?: boolean;
 }
 
 export interface GalleryItem {
@@ -33,6 +35,8 @@ export interface GalleryItem {
   image: string;
   imageAlt: string;
   imagePosition?: string;
+  sortOrder?: number;
+  isActive?: boolean;
 }
 
 export interface GuestReview {
@@ -45,13 +49,22 @@ export interface GuestReview {
   initials: string;
 }
 
+export const PAY_AT_HOTEL_METHOD = 'Pay at Hotel' as const;
+export const PAY_AT_HOTEL_BN_NOTE =
+  'আপনি হোটেলে পৌঁছে আপনার বুকিংয়ের টাকা পরিশোধ করতে পারবেন।';
+
 export interface ResortSettings {
   brandName: string;
+  logoImage: string;
   tagline: string;
+  heroSubtitle: string;
+  heroBannerImage: string;
+  aboutTitle: string;
+  aboutDescription: string;
   location: string;
   currencySymbol: string;
   currencyCode: string;
-  /** Contact fields kept centralized for straightforward admin updates */
+  /** Contact fields synced with Firestore siteSettings/main */
   phoneDisplay: string;
   phoneHref: string;
   whatsappNumber: string;
@@ -59,9 +72,12 @@ export interface ResortSettings {
   checkInTime: string;
   checkOutTime: string;
   locationNote: string;
+  cancellationPolicyNote: string;
+  payAtHotelPolicyNote: string;
 }
 
 export const RESORT_MEDIA = {
+  heroHotelNight: '/src/assets/images/hero_hotel_night_1796190106709.jpg',
   heroResortPool: '/src/assets/images/hero_resort_pool_1796185895705.jpg',
   roomStandard: '/src/assets/images/room_standard_1796185898271.jpg',
   roomDeluxe: '/src/assets/images/room_deluxe_1796185898601.jpg',
@@ -72,7 +88,14 @@ export const RESORT_MEDIA = {
 
 export const RESORT_SETTINGS: ResortSettings = {
   brandName: 'RJ Ramada Resort',
+  logoImage: '',
   tagline: 'Your Perfect Stay By The Sea',
+  heroSubtitle:
+    "Unwind at RJ Ramada Resort with sunlit coastal suites, an infinity pool facing the sea, and calm five-star hospitality in Cox's Bazar.",
+  heroBannerImage: RESORT_MEDIA.heroResortPool,
+  aboutTitle: "Serene Coastal Hospitality Along Cox's Bazar",
+  aboutDescription:
+    "Created as a quiet, refined retreat by the Bay of Bengal, RJ Ramada Resort brings together warm Bangladeshi hospitality, modern coastal architecture, and clear, guest-first service.",
   location: "Cox's Bazar, Bangladesh",
   currencySymbol: '৳',
   currencyCode: 'BDT',
@@ -84,6 +107,10 @@ export const RESORT_SETTINGS: ResortSettings = {
   checkOutTime: '12:00 PM',
   locationNote:
     "Located in Cox's Bazar, Bangladesh. Exact arrival directions and pin location are shared directly upon booking confirmation.",
+  cancellationPolicyNote:
+    'Pending booking requests can be cancelled anytime online. Confirmed bookings may be cancelled online at least 48 hours prior to check-in; within 48 hours, please contact our front desk directly.',
+  payAtHotelPolicyNote:
+    'No online prepayment is required. আপনি হোটেলে পৌঁছে আপনার বুকিংয়ের টাকা পরিশোধ করতে পারবেন। All new reservations start as Pending until confirmed by our resort desk.',
 };
 
 export const ROOM_CATEGORIES: RoomCategory[] = [
@@ -309,6 +336,7 @@ export function formatBDT(amount: number): string {
   return `${RESORT_SETTINGS.currencySymbol}${amount.toLocaleString('en-IN')}`;
 }
 
-export function buildWhatsAppLink(message: string): string {
-  return `https://wa.me/${RESORT_SETTINGS.whatsappNumber}?text=${encodeURIComponent(message)}`;
+export function buildWhatsAppLink(message: string, whatsappNumber?: string): string {
+  const num = (whatsappNumber || RESORT_SETTINGS.whatsappNumber).replace(/\D/g, '');
+  return `https://wa.me/${num}?text=${encodeURIComponent(message)}`;
 }

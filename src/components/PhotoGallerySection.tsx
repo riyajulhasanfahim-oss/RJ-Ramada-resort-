@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { X, ChevronLeft, ChevronRight, Expand } from 'lucide-react';
-import { GALLERY_ITEMS, type GalleryItem } from '../config/resortConfig';
+import { type GalleryItem } from '../config/resortConfig';
+import { useResort } from '../context/ResortConfigContext';
 import { ResortImage } from './ResortImage';
 
 type GalleryFilter = 'All' | GalleryItem['category'];
@@ -8,13 +9,14 @@ type GalleryFilter = 'All' | GalleryItem['category'];
 const GALLERY_FILTERS: GalleryFilter[] = ['All', 'Resort & Pool', 'Beachfront', 'Rooms & Suites'];
 
 export function PhotoGallerySection() {
+  const { galleryItems } = useResort();
   const [filter, setFilter] = useState<GalleryFilter>('All');
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
 
   const visibleItems =
     filter === 'All'
-      ? GALLERY_ITEMS
-      : GALLERY_ITEMS.filter((item) => item.category === filter);
+      ? galleryItems
+      : galleryItems.filter((item) => item.category === filter);
 
   useEffect(() => {
     if (lightboxIndex === null) return;

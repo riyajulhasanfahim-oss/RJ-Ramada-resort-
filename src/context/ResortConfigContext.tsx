@@ -1,12 +1,46 @@
-import React, { createContext, useContext, useState, useMemo, useCallback } from 'react';
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useMemo,
+  useCallback,
+  useEffect,
+} from 'react';
+import { onAuthStateChanged, signInWithPopup, signOut, type User } from 'firebase/auth';
 import {
+  GALLERY_ITEMS,
   INITIAL_ROOMS,
   RESORT_SETTINGS,
+  type GalleryItem,
   type RoomConfig,
   type ResortSettings,
 } from '../config/resortConfig';
+import { ADMIN_EMAIL, auth, googleProvider } from '../lib/firebase';
+import {
+  calculateNightsSafe,
+  subscribeToRoomLocks,
+} from '../services/bookingService';
+import {
+  calculateStayPricing,
+  fetchActiveGalleryPublic,
+  fetchActiveRoomsPublic,
+  fetchActiveSeasonalPricing,
+  fetchSiteSettingsPublic,
+  seedDefaultGalleryAdmin,
+  seedFullRoomsForAdmin,
+  type SeasonalPricingRule,
+  type StayPriceBreakdown,
+} from '../services/adminService';
 
-export type PageRoute = 'home' | 'rooms' | 'about' | 'contact' | 'booking' | 'policy';
+export type PageRoute =
+  | 'home'
+  | 'rooms'
+  | 'about'
+  | 'contact'
+  | 'booking'
+  | 'my-bookings'
+  | 'policy'
+  | 'admin';
 
 export interface SearchCriteria {
   checkIn: string;
@@ -17,8 +51,10 @@ export interface SearchCriteria {
 interface ResortContextValue {
   settings: ResortSettings;
   rooms: RoomConfig[];
-  /** Exposed for future admin panel price/room management */
-  updateRoomPrice: (roomId: string, newPrice: number) => void;
+  galleryItems: GalleryItem[];
+  seasonalRules: SeasonalPricingRule[];
+  refreshStorefrontData: () => Promise<void>;
+  getStayPricing: (room: RoomConfig) => StayPriceBreakdown;
   activePage: PageRoute;
   navigateTo: (page: PageRoute, options?: { roomId?: string; scrollToId?: string }) => void;
   selectedRoomId: string;
@@ -26,6 +62,14 @@ interface ResortContextValue {
   searchCriteria: SearchCriteria;
   setSearchCriteria: React.Dispatch<React.SetStateAction<SearchCriteria>>;
   getNightsCount: () => number;
+  occupiedDatesByRoom: Record<string, string[]>;
+  availabilityLoading: boolean;
+  isRoomAvailable: (roomId: string) => boolean;
+  currentUser: User | null;
+  authReady: boolean;
+  isAdminUser: boolean;
+  signInWithGoogle: () => Promise<User | null>;
+  signOutUser: () => Promise<void>;
 }
 
 function getDefaultDateString(daysFromToday: number): string {
@@ -37,11 +81,31 @@ function getDefaultDateString(daysFromToday: number): string {
   return `${year}-${month}-${day}`;
 }
 
+function getInitialRouteFromHash(): PageRoute {
+  const hash = window.location.hash.replace(/^#\/?/, '').toLowerCase();
+  if (
+    hash === 'rooms' ||
+    hash === 'about' ||
+    hash === 'contact' ||
+    hash === 'booking' ||
+    hash === 'my-bookings' ||
+    hash === 'policy' ||
+    hash === 'admin'
+  ) {
+    return hash;
+  }
+  return 'home';
+}
+
 const ResortContext = createContext<ResortContextValue | null>(null);
 
 export function ResortProvider({ children }: { children: React.ReactNode }) {
+  const [settings, setSettings] = useState<ResortSettings>(RESORT_SETTINGS);
   const [rooms, setRooms] = useState<RoomConfig[]>(INITIAL_ROOMS);
-  const [activePage, setActivePage] = useState<PageRoute>('home');
+  const [galleryItems, setGalleryItems] = useState<GalleryItem[]>(GALLERY_ITEMS);
+  const [seasonalRules, setSeasonalRules] = useState<SeasonalPricingRule[]>([]);
+
+  const [activePage, setActivePage] = useState<PageRoute>(getInitialRouteFromHash);
   const [selectedRoomId, setSelectedRoomId] = useState<string>(INITIAL_ROOMS[0].id);
   const [searchCriteria, setSearchCriteria] = useState<SearchCriteria>({
     checkIn: getDefaultDateString(1),
@@ -49,12 +113,89 @@ export function ResortProvider({ children }: { children: React.ReactNode }) {
     guests: 2,
   });
 
-  const updateRoomPrice = useCallback((roomId: string, newPrice: number) => {
-    if (!Number.isFinite(newPrice) || newPrice <= 0) return;
-    setRooms((prev) =>
-      prev.map((room) => (room.id === roomId ? { ...room, pricePerNight: Math.round(newPrice) } : room))
-    );
+  const [occupiedDatesByRoom, setOccupiedDatesByRoom] = useState<Record<string, string[]>>({});
+  const [availabilityLoading, setAvailabilityLoading] = useState<boolean>(true);
+  const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const [authReady, setAuthReady] = useState<boolean>(false);
+
+  const isAdminUser = Boolean(
+    currentUser?.emailVerified && currentUser?.email?.toLowerCase() === ADMIN_EMAIL
+  );
+
+  const refreshStorefrontData = useCallback(async () => {
+    try {
+      const [liveRooms, liveSettings, liveGallery, liveSeason] = await Promise.all([
+        fetchActiveRoomsPublic(INITIAL_ROOMS).catch(() => INITIAL_ROOMS),
+        fetchSiteSettingsPublic(RESORT_SETTINGS).catch(() => RESORT_SETTINGS),
+        fetchActiveGalleryPublic(GALLERY_ITEMS).catch(() => GALLERY_ITEMS),
+        fetchActiveSeasonalPricing().catch(() => []),
+      ]);
+      setRooms(liveRooms.length > 0 ? liveRooms : INITIAL_ROOMS);
+      setSettings(liveSettings);
+      setGalleryItems(liveGallery.length > 0 ? liveGallery : GALLERY_ITEMS);
+      setSeasonalRules(liveSeason);
+    } catch (err) {
+      console.warn('Storefront refresh fallback:', err);
+    }
   }, []);
+
+  // Load live Firestore rooms, seasonal pricing, site settings, and gallery on boot
+  useEffect(() => {
+    void refreshStorefrontData();
+  }, [refreshStorefrontData]);
+
+  // Listen for browser hash changes (e.g. #admin)
+  useEffect(() => {
+    const onHashChange = () => {
+      setActivePage(getInitialRouteFromHash());
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  // Firebase Auth listener
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (user) => {
+      setCurrentUser(user);
+      setAuthReady(true);
+    });
+    return () => unsubscribe();
+  }, []);
+
+  // Seed default rooms & gallery into Firestore once when verified admin signs in
+  useEffect(() => {
+    if (authReady && isAdminUser) {
+      void Promise.all([
+        seedFullRoomsForAdmin(INITIAL_ROOMS),
+        seedDefaultGalleryAdmin(GALLERY_ITEMS),
+      ]).then(() => refreshStorefrontData());
+    }
+  }, [authReady, isAdminUser, refreshStorefrontData]);
+
+  // Ensure selectedRoomId stays valid if admin disables/deletes a room
+  useEffect(() => {
+    if (rooms.length > 0 && !rooms.some((r) => r.id === selectedRoomId)) {
+      setSelectedRoomId(rooms[0].id);
+    }
+  }, [rooms, selectedRoomId]);
+
+  // Real-time subscription to non-PII roomLocks for currently selected date range
+  useEffect(() => {
+    setAvailabilityLoading(true);
+    const unsubscribe = subscribeToRoomLocks(
+      searchCriteria.checkIn,
+      searchCriteria.checkOut,
+      ({ occupiedDatesByRoom: nextMap }) => {
+        setOccupiedDatesByRoom(nextMap);
+        setAvailabilityLoading(false);
+      },
+      (err) => {
+        console.error('Room availability listener error:', err);
+        setAvailabilityLoading(false);
+      }
+    );
+    return () => unsubscribe();
+  }, [searchCriteria.checkIn, searchCriteria.checkOut]);
 
   const navigateTo = useCallback(
     (page: PageRoute, options?: { roomId?: string; scrollToId?: string }) => {
@@ -62,6 +203,10 @@ export function ResortProvider({ children }: { children: React.ReactNode }) {
         setSelectedRoomId(options.roomId);
       }
       setActivePage(page);
+      const nextHash = page === 'home' ? '' : `#${page}`;
+      if (window.location.hash !== nextHash) {
+        window.history.replaceState(null, '', nextHash || window.location.pathname);
+      }
       if (options?.scrollToId) {
         window.setTimeout(() => {
           const target = document.getElementById(options.scrollToId!);
@@ -77,19 +222,41 @@ export function ResortProvider({ children }: { children: React.ReactNode }) {
   );
 
   const getNightsCount = useCallback(() => {
-    const start = new Date(searchCriteria.checkIn);
-    const end = new Date(searchCriteria.checkOut);
-    if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) return 1;
-    const diffMs = end.getTime() - start.getTime();
-    const nights = Math.round(diffMs / (1000 * 60 * 60 * 24));
+    const nights = calculateNightsSafe(searchCriteria.checkIn, searchCriteria.checkOut);
     return nights > 0 ? nights : 1;
   }, [searchCriteria.checkIn, searchCriteria.checkOut]);
 
+  const getStayPricing = useCallback(
+    (room: RoomConfig): StayPriceBreakdown =>
+      calculateStayPricing(room, searchCriteria.checkIn, searchCriteria.checkOut, seasonalRules),
+    [searchCriteria.checkIn, searchCriteria.checkOut, seasonalRules]
+  );
+
+  const isRoomAvailable = useCallback(
+    (roomId: string) => {
+      const occupied = occupiedDatesByRoom[roomId];
+      return !occupied || occupied.length === 0;
+    },
+    [occupiedDatesByRoom]
+  );
+
+  const signInWithGoogle = useCallback(async () => {
+    const result = await signInWithPopup(auth, googleProvider);
+    return result.user;
+  }, []);
+
+  const signOutUser = useCallback(async () => {
+    await signOut(auth);
+  }, []);
+
   const value = useMemo<ResortContextValue>(
     () => ({
-      settings: RESORT_SETTINGS,
+      settings,
       rooms,
-      updateRoomPrice,
+      galleryItems,
+      seasonalRules,
+      refreshStorefrontData,
+      getStayPricing,
       activePage,
       navigateTo,
       selectedRoomId,
@@ -97,8 +264,36 @@ export function ResortProvider({ children }: { children: React.ReactNode }) {
       searchCriteria,
       setSearchCriteria,
       getNightsCount,
+      occupiedDatesByRoom,
+      availabilityLoading,
+      isRoomAvailable,
+      currentUser,
+      authReady,
+      isAdminUser,
+      signInWithGoogle,
+      signOutUser,
     }),
-    [rooms, updateRoomPrice, activePage, navigateTo, selectedRoomId, searchCriteria, getNightsCount]
+    [
+      settings,
+      rooms,
+      galleryItems,
+      seasonalRules,
+      refreshStorefrontData,
+      getStayPricing,
+      activePage,
+      navigateTo,
+      selectedRoomId,
+      searchCriteria,
+      getNightsCount,
+      occupiedDatesByRoom,
+      availabilityLoading,
+      isRoomAvailable,
+      currentUser,
+      authReady,
+      isAdminUser,
+      signInWithGoogle,
+      signOutUser,
+    ]
   );
 
   return <ResortContext.Provider value={value}>{children}</ResortContext.Provider>;

@@ -7,7 +7,8 @@ export function Footer() {
   const { settings, navigateTo } = useResort();
 
   const whatsappUrl = buildWhatsAppLink(
-    `Hello ${settings.brandName}, I would like to inquire about room availability in Cox's Bazar.`
+    `Hello ${settings.brandName}, I would like to inquire about room availability in Cox's Bazar.`,
+    settings.whatsappNumber
   );
 
   return (
@@ -57,6 +58,15 @@ export function Footer() {
                   className="text-slate-300 transition-colors hover:text-[#F5B922] cursor-pointer"
                 >
                   Rooms &amp; Suites
+                </button>
+              </li>
+              <li>
+                <button
+                  type="button"
+                  onClick={() => navigateTo('my-bookings')}
+                  className="text-slate-300 transition-colors hover:text-[#F5B922] cursor-pointer"
+                >
+                  My Bookings
                 </button>
               </li>
               <li>
@@ -169,6 +179,14 @@ export function Footer() {
               className="hover:text-white transition-colors cursor-pointer"
             >
               Guest Support
+            </button>
+            <span aria-hidden="true">·</span>
+            <button
+              type="button"
+              onClick={() => navigateTo('admin')}
+              className="hover:text-[#F5B922] transition-colors cursor-pointer"
+            >
+              Admin Portal
             </button>
           </div>
         </div>

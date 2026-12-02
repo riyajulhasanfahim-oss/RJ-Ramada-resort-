@@ -1,5 +1,6 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Building2 } from 'lucide-react';
 import { useResort } from '../context/ResortConfigContext';
+import { PAY_AT_HOTEL_BN_NOTE } from '../config/resortConfig';
 
 export function BookingPolicyPage() {
   const { settings, navigateTo } = useResort();
@@ -7,6 +8,16 @@ export function BookingPolicyPage() {
   const sections = [
     {
       number: '01',
+      title: 'Pay at Hotel & Reservation Confirmation',
+      points: [
+        settings.payAtHotelPolicyNote ||
+          `No online prepayment is required. ${PAY_AT_HOTEL_BN_NOTE}`,
+        'Every new online reservation begins with Pending status until reviewed and approved by our Cox’s Bazar resort desk.',
+        'All displayed room rates are per night in Bangladeshi Taka (BDT) for the selected room category and dates.',
+      ],
+    },
+    {
+      number: '02',
       title: 'Check-in & Check-out Hours',
       points: [
         `Standard check-in begins at ${settings.checkInTime} and check-out is until ${settings.checkOutTime}.`,
@@ -14,19 +25,12 @@ export function BookingPolicyPage() {
       ],
     },
     {
-      number: '02',
-      title: 'Reservation & Transparent Tariff',
-      points: [
-        'All displayed room rates are per night in Bangladeshi Taka (BDT) for the room category selected.',
-        'Submitting a booking request reserves your preference while our reservation desk confirms availability and payment instructions directly by phone or WhatsApp.',
-      ],
-    },
-    {
       number: '03',
       title: 'Cancellation & Date Modifications',
       points: [
-        'Date rescheduling requests made at least 48 hours prior to check-in are accommodated smoothly subject to seasonal availability.',
-        'For cancellations or changes, please reach our front desk directly via phone or WhatsApp with your booking reference.',
+        settings.cancellationPolicyNote ||
+          'Pending booking requests can be cancelled anytime online. Confirmed bookings may be cancelled online at least 48 hours prior to check-in.',
+        'For last-minute cancellations (within 48 hours of confirmed check-in) or date rescheduling, please contact our front desk directly by phone or WhatsApp with your Booking ID.',
       ],
     },
     {
@@ -57,10 +61,10 @@ export function BookingPolicyPage() {
 
   return (
     <div className="pb-16">
-      <section className="bg-[#0A2240] py-14 sm:py-20 text-white">
+      <section className="bg-[#0A2240] py-12 sm:py-16 text-white">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
           <p className="text-xs font-semibold tracking-wider text-[#F5B922]">
-            Guest Guidelines
+            Guest Guidelines · Pay at Hotel
           </p>
           <h1 className="mt-2 font-display text-3xl sm:text-5xl font-semibold tracking-tight text-white">
             Booking Policy
@@ -72,7 +76,16 @@ export function BookingPolicyPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+      <section className="mx-auto max-w-4xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 space-y-6">
+        {/* Pay at Hotel Banner */}
+        <div className="rounded-2xl border border-[#E5A916]/50 bg-[#FEF5D7]/60 p-5 flex items-start gap-3">
+          <Building2 className="mt-0.5 h-5 w-5 text-[#9A6A04] shrink-0" />
+          <div>
+            <p className="text-sm font-bold text-[#0A2240]">Pay at Hotel Only</p>
+            <p className="mt-0.5 text-sm font-medium text-[#0A2240]">{PAY_AT_HOTEL_BN_NOTE}</p>
+          </div>
+        </div>
+
         <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200/85 bg-white">
           {sections.map((section) => (
             <div key={section.number} className="p-6 sm:p-8">
@@ -93,7 +106,7 @@ export function BookingPolicyPage() {
           ))}
         </div>
 
-        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#F3F7FB] p-6 border border-slate-200/70">
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-[#F3F7FB] p-6 border border-slate-200/70">
           <div>
             <h3 className="font-display text-lg font-semibold text-[#0A2240]">
               Have a question before booking?

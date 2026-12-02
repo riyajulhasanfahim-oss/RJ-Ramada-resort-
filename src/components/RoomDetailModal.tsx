@@ -1,16 +1,32 @@
-import { useEffect } from 'react';
-import { X, Check, CalendarCheck, Users, Maximize2, BedDouble, Eye } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { X, Check, CalendarCheck, CalendarX2, Users, Maximize2, BedDouble, Eye } from 'lucide-react';
 import { ResortImage } from './ResortImage';
 import { formatBDT, type RoomConfig } from '../config/resortConfig';
+import type { StayPriceBreakdown } from '../services/adminService';
 
 interface RoomDetailModalProps {
   room: RoomConfig | null;
   nights: number;
+  occupiedDates?: string[];
+  stayPricing?: StayPriceBreakdown;
   onClose: () => void;
   onBook: (room: RoomConfig) => void;
 }
 
-export function RoomDetailModal({ room, nights, onClose, onBook }: RoomDetailModalProps) {
+export function RoomDetailModal({
+  room,
+  nights,
+  occupiedDates = [],
+  stayPricing,
+  onClose,
+  onBook,
+}: RoomDetailModalProps) {
+  const [activePhotoIndex, setActivePhotoIndex] = useState(0);
+
+  useEffect(() => {
+    setActivePhotoIndex(0);
+  }, [room?.id]);
+
   useEffect(() => {
     if (!room) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -26,7 +42,12 @@ export function RoomDetailModal({ room, nights, onClose, onBook }: RoomDetailMod
 
   if (!room) return null;
 
-  const estimatedTotal = room.pricePerNight * nights;
+  const photos =
+    room.images && room.images.length > 0 ? room.images : [room.image];
+  const activePhoto = photos[activePhotoIndex] ?? room.image;
+  const estimatedTotal = stayPricing ? stayPricing.finalTotal : room.pricePerNight * nights;
+  const effectiveNightly = stayPricing ? stayPricing.effectiveNightlyRate : room.pricePerNight;
+  const isReserved = occupiedDates.length > 0;
 
   return (
     <div
@@ -59,12 +80,36 @@ export function RoomDetailModal({ room, nights, onClose, onBook }: RoomDetailMod
         <div className="overflow-y-auto">
           <div className="aspect-[16/10] w-full overflow-hidden bg-[#0A2240]/10">
             <ResortImage
-              src={room.image}
+              src={activePhoto}
               alt={room.imageAlt}
               fallbackTitle={room.name}
               className="h-full w-full object-cover"
             />
           </div>
+
+          {photos.length > 1 && (
+            <div className="flex items-center gap-2 overflow-x-auto border-b border-slate-100 bg-[#FAFBFD] px-5 py-2.5 sm:px-7">
+              {photos.map((photoSrc, idx) => (
+                <button
+                  key={`${room.id}-thumb-${idx}`}
+                  type="button"
+                  onClick={() => setActivePhotoIndex(idx)}
+                  aria-label={`View photo ${idx + 1} of ${room.name}`}
+                  className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition-all cursor-pointer ${
+                    idx === activePhotoIndex
+                      ? 'border-[#0A2240]'
+                      : 'border-transparent opacity-70 hover:opacity-100'
+                  }`}
+                >
+                  <ResortImage
+                    src={photoSrc}
+                    alt={`${room.name} view ${idx + 1}`}
+                    className="h-full w-full object-cover"
+                  />
+                </button>
+              ))}
+            </div>
+          )}
 
           <div className="p-5 sm:p-7 space-y-6">
             <div>
@@ -80,6 +125,18 @@ export function RoomDetailModal({ room, nights, onClose, onBook }: RoomDetailMod
               <p className="mt-2.5 text-sm sm:text-[15px] leading-relaxed text-slate-600">
                 {room.description}
               </p>
+              {stayPricing?.hasSeasonalAdjustment && stayPricing.appliedSeasonName && (
+                <p className="mt-2.5 text-xs font-semibold text-[#9A6A04] bg-[#FEF5D7]/70 border border-[#E5A916]/40 rounded-lg px-3 py-2">
+                  Seasonal rate applied ({stayPricing.appliedSeasonName}):{' '}
+                  {formatBDT(effectiveNightly)} / night avg.
+                </p>
+              )}
+              {isReserved && (
+                <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs sm:text-sm font-medium text-amber-900 tabular-nums">
+                  Already reserved on {occupiedDates.join(', ')}. Adjust your check-in or check-out
+                  dates to reserve this room.
+                </div>
+              )}
             </div>
 
             {/* Key Room Specs */}
@@ -151,24 +208,35 @@ export function RoomDetailModal({ room, nights, onClose, onBook }: RoomDetailMod
         <div className="flex items-center justify-between gap-4 border-t border-slate-200 bg-[#FAFBFD] px-5 py-4 sm:px-7 pb-safe">
           <div>
             <p className="text-xs text-slate-500 tabular-nums">
-              {formatBDT(room.pricePerNight)} / night · Est. {nights}{' '}
+              {formatBDT(effectiveNightly)} / night · Est. {nights}{' '}
               {nights === 1 ? 'night' : 'nights'}
             </p>
             <p className="text-lg sm:text-xl font-bold text-[#0A2240] tabular-nums">
               {formatBDT(estimatedTotal)}
             </p>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              onClose();
-              onBook(room);
-            }}
-            className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#F5B922] px-6 py-2.5 text-sm font-semibold text-[#0A2240] transition-colors hover:bg-[#E5A916] active:scale-[0.98] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A2240]"
-          >
-            <CalendarCheck className="h-4 w-4 shrink-0" />
-            <span>Book This Room</span>
-          </button>
+          {isReserved ? (
+            <button
+              type="button"
+              disabled
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-500 cursor-not-allowed whitespace-nowrap"
+            >
+              <CalendarX2 className="h-4 w-4 shrink-0" />
+              <span>Reserved for Dates</span>
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                onBook(room);
+              }}
+              className="inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[#F5B922] px-6 py-2.5 text-sm font-semibold text-[#0A2240] transition-colors hover:bg-[#E5A916] active:scale-[0.98] whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0A2240]"
+            >
+              <CalendarCheck className="h-4 w-4 shrink-0" />
+              <span>Book This Room</span>
+            </button>
+          )}
         </div>
       </div>
     </div>

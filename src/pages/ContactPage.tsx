@@ -32,7 +32,8 @@ export function ContactPage() {
   const [submitted, setSubmitted] = useState(false);
 
   const whatsappUrl = buildWhatsAppLink(
-    `Hello ${settings.brandName}, I have a question about staying in Cox's Bazar.`
+    `Hello ${settings.brandName}, I have a question about staying in Cox's Bazar.`,
+    settings.whatsappNumber
   );
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -193,7 +194,8 @@ export function ContactPage() {
                   <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
                     <a
                       href={buildWhatsAppLink(
-                        `Hello ${settings.brandName}, my name is ${form.name} (${form.phone}). Topic: ${form.topic}. Message: ${form.message}`
+                        `Hello ${settings.brandName}, my name is ${form.name} (${form.phone}). Topic: ${form.topic}. Message: ${form.message}`,
+                        settings.whatsappNumber
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
