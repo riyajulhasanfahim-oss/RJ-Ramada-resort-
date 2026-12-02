@@ -1,0 +1,6 @@
+{
+  "name": "RJ Ramada Resort",
+  "description": "Premium beachfront hotel and resort booking website for RJ Ramada Resort in Cox's Bazar, Bangladesh.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
